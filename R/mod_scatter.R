@@ -48,19 +48,18 @@ mod_scatter_ui <- function(id, compare) {
                     function(d) setNames(d$id, d$label))
   card(
     full_screen = TRUE,
-    height = 480,
     card_header(
       class = "d-flex flex-wrap justify-content-between align-items-center gap-2",
       textOutput(ns("title"), inline = TRUE),
       div(
-        class = "d-flex align-items-center gap-2 small",
+        class = "d-flex flex-wrap align-items-center gap-2 small mw-100",
         tags$span("Democracy and…", class = "text-nowrap"),
-        div(style = "min-width: 15rem; margin-bottom: -1rem;",
+        div(style = "width: 15rem; max-width: 100%;",
             selectInput(ns("x"), NULL, choices = choices, selected = "gdp_pc",
                         width = "100%"))
       )
     ),
-    card_body(plotlyOutput(ns("plot"), height = "100%")),
+    card_body(plotlyOutput(ns("plot"), height = "100%"), height = 400),
     card_footer(class = "small text-body-secondary", textOutput(ns("footer"), inline = TRUE))
   )
 }
@@ -154,9 +153,15 @@ mod_scatter_server <- function(id, panel, compare, year, indicator, scope, mode)
         bgcolor = tk$surface, borderpad = 2
       ))
 
-      xaxis <- list(title = list(text = paste0(
+      x_title <- paste0(
         x$label, switch(x$scale, log = ", log scale", log1p = ", log(1 + x) scale", "")
-      )))
+      )
+      # Use the chart width, since the sidebar and grid can narrow the card.
+      plot_width <- getCurrentOutputInfo()$width
+      if (is.null(plot_width) || !isTRUE(plot_width() >= 550)) {
+        x_title <- paste(strwrap(x_title, width = 23), collapse = "<br>")
+      }
+      xaxis <- list(title = list(text = x_title, standoff = 12), automargin = TRUE)
       if (x$scale == "log") xaxis$type <- "log"
       if (x$scale == "log1p") {
         ticks <- c(0, 1, 2, 5, 10, 20, 50)
